@@ -1,0 +1,130 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { X, ChevronLeft, ChevronRight, MoreVertical } from 'lucide-react';
+
+const StatusViewer = ({ status, onClose }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  const totalMedia = status.media?.length || 0;
+
+  const handleNext = useCallback(() => {
+    if (currentIndex < totalMedia - 1) {
+      setCurrentIndex(prev => prev + 1);
+      setProgress(0);
+    } else {
+      onClose();
+    }
+  }, [currentIndex, totalMedia, onClose]);
+
+  const handlePrev = useCallback(() => {
+    if (currentIndex > 0) {
+      setCurrentIndex(prev => prev - 1);
+      setProgress(0);
+    }
+  }, [currentIndex]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          handleNext();
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 50); // 5 seconds total for each status (100 * 50ms)
+
+    return () => clearInterval(timer);
+  }, [currentIndex, handleNext]);
+
+  if (!status || !status.media || status.media.length === 0) return null;
+
+  const currentMedia = status.media[currentIndex];
+
+  return (
+    <div className="fixed inset-0 bg-black z-[1000] flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-300">
+      {/* Top Controls Overlay */}
+      <div className="absolute top-0 inset-x-0 z-[1010] p-4 flex flex-col gap-4">
+        {/* Progress Bars */}
+        <div className="flex gap-1.5 px-2">
+          {status.media.map((_, idx) => (
+            <div key={idx} className="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-white transition-all duration-100 ease-linear"
+                style={{ 
+                  width: idx === currentIndex ? `${progress}%` : idx < currentIndex ? '100%' : '0%' 
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* User Info & Actions */}
+        <div className="flex items-center justify-between px-2">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={onClose}
+              className="p-1 hover:bg-white/10 rounded-full text-white transition-colors"
+            >
+              <ChevronLeft className="w-7 h-7" />
+            </button>
+            <div className="flex items-center gap-3">
+              <img 
+                src={status.avatar} 
+                alt={status.name} 
+                className="w-10 h-10 rounded-full object-cover border border-white/20"
+              />
+              <div className="text-white">
+                <h3 className="font-medium text-[15px] leading-tight">{status.name}</h3>
+                <p className="text-[13px] text-white/70 leading-tight">{status.time}</p>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="p-2 hover:bg-white/10 rounded-full text-white transition-colors">
+              <MoreVertical className="w-6 h-6" />
+            </button>
+            <button 
+              onClick={onClose}
+              className="p-2 hover:bg-white/10 rounded-full text-white transition-colors ml-2"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="relative w-full max-w-[500px] h-full flex items-center justify-center">
+        {/* Navigation Areas (Invisible) */}
+        <div 
+          className="absolute left-0 top-0 bottom-0 w-1/3 z-[1005] cursor-pointer"
+          onClick={handlePrev}
+        />
+        <div 
+          className="absolute right-0 top-0 bottom-0 w-1/3 z-[1005] cursor-pointer"
+          onClick={handleNext}
+        />
+
+        {/* Media Container */}
+        <div className="w-full h-full flex items-center justify-center rounded-xl overflow-hidden shadow-2xl bg-[#111b21]">
+          <img 
+            src={currentMedia.url} 
+            alt="Status media" 
+            className="max-w-full max-h-full object-contain select-none"
+          />
+        </div>
+      </div>
+
+      {/* Reply Section (Bottom) */}
+      <div className="absolute bottom-0 inset-x-0 p-8 flex flex-col items-center gap-4 z-[1010]">
+        <button className="flex flex-col items-center gap-1 text-white/70 hover:text-white transition-all transform hover:-translate-y-1">
+          <ChevronRight className="w-6 h-6 -rotate-90" />
+          <span className="text-[14px] font-medium">REPLY</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default StatusViewer;

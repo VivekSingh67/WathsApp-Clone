@@ -1,19 +1,22 @@
 import React from 'react';
-import { Search, Filter } from 'lucide-react';
+import { Search, ListFilter } from 'lucide-react';
 
-const SearchBar = ({ onSearch }) => {
+const SearchBar = ({ onSearch, value }) => {
   return (
-    <div className="p-2 bg-white flex items-center gap-2 border-b border-whatsapp-border sticky top-[64px] z-10">
-      <div className="flex-1 bg-whatsapp-panel flex items-center px-3 py-1.5 rounded-lg gap-3">
-        <Search className="w-4 h-4 text-whatsapp-secondary" />
+    <div className="flex items-center gap-2 px-3 py-1.5 bg-white">
+      <div className="flex-1 flex items-center bg-wa-search-bg rounded-lg px-3 py-1.5 relative group">
+        <Search className="w-4 h-4 text-wa-secondary mr-6 group-focus-within:text-wa-green transition-colors" />
         <input
           type="text"
-          placeholder="Search or start new chat"
-          className="bg-transparent border-none outline-none text-sm w-full"
+          placeholder="Search"
+          className="w-full bg-transparent border-none outline-none text-[15px] text-wa-primary placeholder:text-wa-secondary"
+          value={value}
           onChange={(e) => onSearch(e.target.value)}
         />
       </div>
-      <Filter className="w-5 h-5 text-whatsapp-secondary cursor-pointer" />
+      <button className="p-1 hover:bg-wa-hover rounded-full text-wa-secondary">
+         <ListFilter className="w-5 h-5" />
+      </button>
     </div>
   );
 };

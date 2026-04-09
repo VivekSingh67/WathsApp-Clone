@@ -1,30 +1,56 @@
 import React from 'react';
+import { CheckCheck, Check } from 'lucide-react';
 
 const ChatItem = ({ chat, active, onClick }) => {
   return (
     <div
       onClick={onClick}
-      className={`flex items-center px-3 py-3 gap-3 cursor-pointer hover:bg-whatsapp-panel transition-all duration-200 border-b border-whatsapp-border ${
-        active ? 'bg-whatsapp-panel' : 'bg-white'
+      className={`flex items-center gap-0 cursor-pointer transition-colors duration-100 h-[72px] ${
+        active ? 'bg-[#ebebeb]' : 'hover:bg-[#f5f6f6]'
       }`}
     >
-      <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 relative shadow-sm">
-        <img src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
-        {chat.online && (
-          <div className="absolute bottom-1 right-1 w-3 h-3 bg-whatsapp-green border-2 border-white rounded-full"></div>
-        )}
+      {/* Avatar — no border separator below it */}
+      <div className="pl-3 pr-3 shrink-0">
+        <div className="w-[49px] h-[49px] rounded-full overflow-hidden">
+          <img
+            src={chat.avatar}
+            alt={chat.name}
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex justify-between items-center mb-0.5">
-          <h3 className="font-medium text-whatsapp-primary truncate text-[16px]">{chat.name}</h3>
-          <span className={`text-[12px] whitespace-nowrap ${chat.unreadCount > 0 ? 'text-whatsapp-green font-semibold' : 'text-whatsapp-secondary'}`}>
+
+      {/* Text Content — border-b only here */}
+      <div className="flex-1 min-w-0 h-full flex flex-col justify-center pr-4">
+        <div className="flex justify-between items-center">
+          <h3 className="text-[17px] text-[#111b21] font-normal truncate leading-tight pr-2">
+            {chat.name}
+          </h3>
+          <span
+            className={`text-[12px] whitespace-nowrap shrink-0 ${
+              chat.unreadCount > 0 ? 'text-[#00a884] font-medium' : 'text-[#667781]'
+            }`}
+          >
             {chat.time}
           </span>
         </div>
-        <div className="flex justify-between items-center">
-          <p className="text-[14px] text-whatsapp-secondary truncate max-w-[200px]">{chat.lastMessage}</p>
+
+        <div className="flex justify-between items-center mt-0.5">
+          <div className="flex items-center gap-1 min-w-0 flex-1">
+            {/* Status ticks for sent messages */}
+            {chat.lastSentByMe && (
+              <span className="shrink-0 text-[#53bdeb]">
+                <CheckCheck className="w-4 h-4 inline" />
+              </span>
+            )}
+            <p className="text-[13px] text-[#667781] truncate leading-tight">
+              {chat.lastMessage}
+            </p>
+          </div>
+
+          {/* Unread badge */}
           {chat.unreadCount > 0 && (
-            <span className="bg-whatsapp-green text-white text-[12px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center shadow-sm">
+            <span className="ml-2 bg-[#00a884] text-white text-[12px] font-semibold h-5 min-w-[20px] px-1.5 rounded-full flex items-center justify-center shrink-0 leading-none">
               {chat.unreadCount}
             </span>
           )}

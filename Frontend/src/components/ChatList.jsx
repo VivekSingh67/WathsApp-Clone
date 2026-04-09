@@ -3,7 +3,7 @@ import ChatItem from './ChatItem';
 
 const ChatList = ({ chats, selectedChatId, onChatSelect }) => {
   return (
-    <div className="overflow-y-auto h-[calc(100vh-120px)] bg-white scrollbar-thin">
+    <div className="flex-1 overflow-y-auto bg-white">
       {chats.length > 0 ? (
         chats.map((chat) => (
           <ChatItem
@@ -14,8 +14,8 @@ const ChatList = ({ chats, selectedChatId, onChatSelect }) => {
           />
         ))
       ) : (
-        <div className="flex flex-col items-center justify-center h-40 text-whatsapp-secondary p-4 text-center">
-          <p className="text-sm italic">No chats found.</p>
+        <div className="flex flex-col items-center justify-center p-10 text-center">
+          <p className="text-[14px] text-wa-secondary">No chats found.</p>
         </div>
       )}
     </div>
