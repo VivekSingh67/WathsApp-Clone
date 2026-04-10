@@ -320,9 +320,16 @@ const WhatsAppContent = () => {
   );
 };
 
+import AuthPage from './pages/AuthPage';
+
+const MainContent = () => {
+  const { user } = useChat();
+  return user ? <WhatsAppContent /> : <AuthPage />;
+};
+
 const App = () => (
   <ChatProvider>
-    <WhatsAppContent />
+    <MainContent />
   </ChatProvider>
 );
 

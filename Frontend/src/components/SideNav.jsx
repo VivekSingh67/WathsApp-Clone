@@ -1,5 +1,5 @@
 import React from 'react';
-
+import { useChat } from '../context/ChatContext';
 /**
  * WhatsApp Web sidebar — all icons use hard-coded stroke colors,
  * no currentColor, no Tailwind, pure inline styles only.
@@ -152,6 +152,13 @@ const SideNav = ({ activeTab, onTabChange }) => {
     { id: 'meta',     Svg: MetaSvg,    label: 'Meta AI',  badge: null, dot: null   },
   ];
 
+  const { user, setUser } = useChat();
+
+  const handleLogout = () => {
+    localStorage.removeItem('wa_user');
+    setUser(null);
+  };
+
   return (
     <div style={{
       width: 62, minWidth: 62,
@@ -179,15 +186,22 @@ const SideNav = ({ activeTab, onTabChange }) => {
           <NavBtn key={tab.id} {...tab} active={activeTab === tab.id} onClick={onTabChange} />
         ))}
 
-        {/* Profile picture */}
-        <div style={{ marginTop: 10, marginBottom: 4, display: 'flex', justifyContent: 'center' }}>
+        {/* Profile picture (with Logout) */}
+        <div 
+          onClick={handleLogout}
+          title="Logout"
+          style={{ marginTop: 10, marginBottom: 4, display: 'flex', justifyContent: 'center' }}
+        >
           <div style={{
             width: 36, height: 36, borderRadius: '50%',
             overflow: 'hidden', cursor: 'pointer',
             flexShrink: 0,
+            border: '2px solid transparent',
+            transition: 'border-color 0.2s hover:border-red-500',
+            backgroundColor: '#e0e0e0'
           }}>
             <img
-              src="https://ui-avatars.com/api/?name=VS&background=00a884&color=fff&size=72"
+              src={user && user.pic && user.pic !== 'https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg' ? user.pic : `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=00a884&color=fff&size=72`}
               alt="Profile"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />

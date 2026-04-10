@@ -20,7 +20,7 @@ const MessageBubble = ({ message, isMe, onEdit, onDelete, chatId }) => {
   const renderStatus = () => {
     if (message.status === 'sent') return <Check className="w-3.5 h-3.5 text-wa-secondary opacity-50" />;
     if (message.status === 'delivered') return <CheckCheck className="w-3.5 h-3.5 text-wa-secondary opacity-50" />;
-    if (message.status === 'read') return <CheckCheck className="w-3.5 h-3.5 text-wa-green" />;
+    if (message.status === 'read') return <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb]" />;
     return null;
   };
 
