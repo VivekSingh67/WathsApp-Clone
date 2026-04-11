@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Check, CheckCheck, Pencil, Trash2, ChevronDown, FileText, Download } from 'lucide-react';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 
 const MessageBubble = ({ message, isMe, onEdit, onDelete, chatId }) => {
   const { chatSearchTerm, votePoll } = useChat();

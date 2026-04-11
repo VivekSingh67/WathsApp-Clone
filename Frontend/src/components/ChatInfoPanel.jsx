@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { X, Search, Calendar, ChevronRight, ChevronUp, ChevronDown, Lock, Star, Bell, Timer, Image as ImageIcon } from 'lucide-react';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 
 const ChatInfoPanel = ({ chat, type, onClose }) => {
   const { messages, chatSearchTerm, setChatSearchTerm } = useChat();

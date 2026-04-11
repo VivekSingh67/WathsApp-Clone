@@ -35,6 +35,7 @@ app.get('/', (req, res) => {
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/chats', require('./routes/chatRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
+app.use('/api/calls', require('./routes/callRoutes'));
 
 // Socket.io logic
 io.on('connection', (socket) => {
@@ -55,13 +56,27 @@ io.on('connection', (socket) => {
   socket.on('stop typing', (room) => socket.in(room).emit('stop typing'));
 
   socket.on('new message', (newMessageReceived) => {
-    let chat = newMessageReceived.chat;
-    if (!chat || !chat.users) return console.log('Chat.users not defined');
-
+    var chat = newMessageReceived.chat;
+    if (!chat.users) return console.log('chat.users not defined');
     chat.users.forEach(user => {
-      if (user._id === newMessageReceived.sender._id) return;
-      socket.in(user._id).emit('message received', newMessageReceived);
+        if (user._id == newMessageReceived.sender._id) return;
+        socket.in(user._id).emit('message received', newMessageReceived);
     });
+  });
+
+  socket.on('edit message', (updatedMessage) => {
+    var chat = updatedMessage.chat;
+    if (!chat.users) return;
+    chat.users.forEach(user => {
+        if (user._id == updatedMessage.sender._id) return;
+        socket.in(user._id).emit('message edited', updatedMessage);
+    });
+  });
+
+  socket.on('delete message', (data) => {
+    // data contains { chatId, messageId }
+    // We broadcast this to the whole chat room except sender
+    socket.in(data.chatId).emit('message deleted', data);
   });
 
   socket.on('mark as read', ({ chatId, users }) => {
@@ -70,6 +85,25 @@ io.on('connection', (socket) => {
         // Broadcast the read receipt to other users in the chat
         socket.in(user._id).emit('messages read', chatId);
      });
+  });
+
+  // Call Signaling Logic
+  socket.on('call user', ({ userToCall, signalData, from, name, isVideo }) => {
+    console.log(`Call from ${name} (${from}) to ${userToCall} (Video: ${isVideo})`);
+    socket.in(userToCall).emit('incoming call', { signal: signalData, from, name, isVideo, callerId: from });
+  });
+
+  socket.on('answer call', (data) => {
+    console.log(`Answering call to ${data.to}`);
+    socket.in(data.to).emit('call accepted', data.signal);
+  });
+
+  socket.on('ice candidate', (data) => {
+    socket.in(data.to).emit('ice candidate', data.candidate);
+  });
+
+  socket.on('end call', (data) => {
+    socket.in(data.to).emit('call ended');
   });
 
   socket.on('disconnect', () => {

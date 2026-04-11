@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { EllipsisVertical, Video, ChevronDown, Search, ArrowLeft, X } from 'lucide-react';
-import { useChat } from '../context/ChatContext';
+import { EllipsisVertical, Video, Phone, ChevronDown, Search, ArrowLeft, X } from 'lucide-react';
+import { useChat } from '../context/useChat';
 
 const chatMenuOptions = [
   { id: 'contactInfo', label: 'Contact info' },
@@ -19,7 +19,7 @@ const chatMenuOptions = [
 ];
 
 const ChatHeader = ({ chat, onBack, onDeleteChat, onOpenInfo }) => {
-  const { isTyping } = useChat();
+  const { isTyping, user, startCall } = useChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -79,9 +79,27 @@ const ChatHeader = ({ chat, onBack, onDeleteChat, onOpenInfo }) => {
       {/* Right Actions */}
       <div className="flex items-center gap-0.5 shrink-0">
         <div className="flex items-center border border-wa-border rounded-full overflow-hidden mr-2">
-            <button className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-wa-hover transition-colors text-wa-secondary">
+            <button 
+              onClick={() => {
+                const targetUser = chat.users?.find(u => u._id !== user._id);
+                console.log('Starting call to:', targetUser?._id);
+                if (targetUser) startCall(targetUser._id, true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-wa-hover transition-colors text-wa-secondary border-r border-wa-border"
+              title="Video Call"
+            >
               <Video className="w-4 h-4" />
-              <span className="text-[14px] font-medium">Call</span>
+            </button>
+            <button 
+              onClick={() => {
+                const targetUser = chat.users?.find(u => u._id !== user._id);
+                console.log('Starting call to:', targetUser?._id);
+                if (targetUser) startCall(targetUser._id, false);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-wa-hover transition-colors text-wa-secondary"
+              title="Voice Call"
+            >
+              <Phone className="w-4 h-4" />
             </button>
             <div className="w-px h-5 bg-wa-border" />
             <button className="px-2 py-1.5 hover:bg-wa-hover transition-colors text-wa-secondary">

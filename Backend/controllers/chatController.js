@@ -158,6 +158,32 @@ const addToGroup = async (req, res) => {
   }
 };
 
+// Delete / Leave a chat (removes current user from chat participants)
+const deleteChat = async (req, res) => {
+  const { chatId } = req.params;
+
+  try {
+    const chat = await Chat.findById(chatId);
+    if (!chat) return res.status(404).json({ message: 'Chat Not Found' });
+
+    // Remove user from chat participants
+    const updatedChat = await Chat.findByIdAndUpdate(
+      chatId,
+      { $pull: { users: req.user._id } },
+      { new: true }
+    );
+
+    // If no users left, delete the chat entirely
+    if (!updatedChat || updatedChat.users.length === 0) {
+      await Chat.findByIdAndDelete(chatId);
+    }
+
+    res.status(200).json({ message: 'Chat deleted successfully' });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
 module.exports = {
   accessChat,
   fetchChats,
@@ -165,4 +191,5 @@ module.exports = {
   renameGroup,
   addToGroup,
   removeFromGroup,
+  deleteChat,
 };

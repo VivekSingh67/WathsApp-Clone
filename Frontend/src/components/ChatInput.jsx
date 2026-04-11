@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Smile, Mic, Send, X, Plus, FileText, Camera, Image, User, BarChart2, Sticker } from 'lucide-react';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 import EmojiPicker from 'emoji-picker-react';
 
 const attachmentOptions = [

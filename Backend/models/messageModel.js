@@ -17,6 +17,7 @@ const messageSchema = mongoose.Schema(
         ref: 'User',
       },
     ],
+    edited: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

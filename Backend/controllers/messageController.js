@@ -49,4 +49,48 @@ const allMessages = async (req, res) => {
   }
 };
 
-module.exports = { allMessages, sendMessage };
+// Edit a message
+const editMessage = async (req, res) => {
+  const { content } = req.body;
+  const { messageId } = req.params;
+
+  try {
+    const updatedMessage = await Message.findByIdAndUpdate(
+      messageId,
+      { content: content, edited: true },
+      { new: true }
+    ).populate('sender', 'name pic').populate('chat');
+
+    if (!updatedMessage) {
+      return res.status(404).json({ message: 'Message Not Found' });
+    }
+
+    res.json(updatedMessage);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+// Delete a message
+const deleteMessage = async (req, res) => {
+  const { messageId } = req.params;
+
+  try {
+    const message = await Message.findById(messageId);
+    if (!message) {
+      return res.status(404).json({ message: 'Message Not Found' });
+    }
+
+    // Check if the user is the sender (optional security)
+    if (message.sender.toString() !== req.user._id.toString()) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+
+    await Message.findByIdAndDelete(messageId);
+    res.json({ message: 'Message deleted successfully' });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+module.exports = { allMessages, sendMessage, editMessage, deleteMessage };

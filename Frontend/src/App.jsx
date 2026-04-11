@@ -11,7 +11,10 @@ import StatusViewer from './components/StatusViewer';
 import ConfirmModal from './components/ConfirmModal';
 import ChatInfoPanel from './components/ChatInfoPanel';
 import PollModal from './components/PollModal';
-import { ChatProvider, useChat } from './context/ChatContext';
+import CallOverlay from './components/CallOverlay';
+import { ChatProvider } from './context/ChatContext';
+import { useChat } from './context/useChat';
+
 import { MoreVertical, Search, ChevronDown, SquarePen, CheckCheck, Phone, Video, ArrowUpRight, ArrowDownLeft, Trash2, ArrowLeft } from 'lucide-react';
 import { statusUpdates, calls } from './data/dummyData';
 
@@ -35,7 +38,16 @@ const WhatsAppContent = () => {
     sendMessage,
     deleteChat,
     confirmDialog,
-    closeConfirm
+    closeConfirm,
+    // Call states
+    callStatus,
+    stream,
+    remoteStream,
+    caller,
+    isVideoCall,
+    answerCall,
+    endCall,
+    callHistory
   } = useChat();
 
   const handleChatSelect = (id) => {
@@ -233,27 +245,53 @@ const WhatsAppContent = () => {
                 </div>
               ) : activeNavTab === 'calls' ? (
                 <div className="flex flex-col">
-                  {calls.map((call) => (
-                    <div key={call.id} className="flex px-4 py-3 hover:bg-wa-hover cursor-pointer items-center">
-                       <div className="w-12 h-12 rounded-full overflow-hidden shrink-0">
-                         <img src={call.avatar} className="w-full h-full object-cover" alt={call.name} />
-                       </div>
-                       <div className="ml-4 flex-1 min-w-0">
-                          <h3 className="text-[17px] font-medium text-wa-primary truncate">{call.name}</h3>
-                          <p className="text-[14px] text-wa-secondary flex items-center gap-1.5">
-                             {call.incoming ? (
-                               <ArrowDownLeft className={`w-3.5 h-3.5 ${call.missed ? 'text-red-500' : 'text-wa-green'}`} />
-                             ) : (
-                               <ArrowUpRight className="w-3.5 h-3.5 text-wa-green" />
-                             )}
-                             <span className="truncate">{call.time}</span>
-                          </p>
-                       </div>
-                       <div className="text-wa-green ml-2">
-                          {call.type === 'video' ? <Video className="w-5 h-5" /> : <Phone className="w-5 h-5" />}
-                       </div>
+                  {callHistory.length > 0 ? callHistory.map((call) => (
+                    <div key={call.id} className="flex px-4 py-3 hover:bg-wa-hover cursor-pointer items-center border-b border-wa-border/30 group">
+                      {/* Avatar */}
+                      <div className="w-12 h-12 rounded-full overflow-hidden shrink-0">
+                        <img src={call.avatar} className="w-full h-full object-cover" alt={call.name} />
+                      </div>
+
+                      {/* Info */}
+                      <div className="ml-4 flex-1 min-w-0">
+                        <h3 className={`text-[16px] font-medium truncate leading-tight ${call.missed ? 'text-red-500' : 'text-wa-primary'}`}>
+                          {call.name}
+                        </h3>
+                        <p className="text-[13px] text-wa-secondary flex items-center gap-1 mt-0.5">
+                          {call.incoming ? (
+                            <ArrowDownLeft className={`w-3.5 h-3.5 shrink-0 ${call.missed ? 'text-red-500' : 'text-wa-green'}`} />
+                          ) : (
+                            <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-wa-green" />
+                          )}
+                          <span className={call.missed ? 'text-red-400' : ''}>
+                            {call.missed ? 'Missed ' : (call.incoming ? 'Incoming ' : 'Outgoing ')}
+                            {call.type === 'video' ? 'video' : 'voice'} call
+                          </span>
+                          {call.duration > 0 && (
+                            <span className="text-wa-secondary">
+                              &bull; {Math.floor(call.duration / 60) > 0 ? `${Math.floor(call.duration / 60)}m ` : ''}{call.duration % 60}s
+                            </span>
+                          )}
+                        </p>
+                      </div>
+
+                      {/* Time + Call type icon */}
+                      <div className="flex flex-col items-end gap-1.5 ml-2 shrink-0">
+                        <span className="text-[12px] text-wa-secondary">{call.time}</span>
+                        <div className="text-wa-green">
+                          {call.type === 'video' ? <Video className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
+                        </div>
+                      </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="flex flex-col items-center justify-center p-12 text-center text-wa-secondary mt-8">
+                      <div className="w-20 h-20 rounded-full bg-[#f0f2f5] flex items-center justify-center mb-4">
+                        <Phone className="w-10 h-10 opacity-20" />
+                      </div>
+                      <p className="text-[15px] font-medium text-wa-primary">No recent calls</p>
+                      <p className="text-[13px] mt-1">Your call history will appear here.</p>
+                    </div>
+                  )}
                 </div>
              ) : null}
            </div>
@@ -267,7 +305,11 @@ const WhatsAppContent = () => {
             <ChatHeader 
               chat={selectedChat} 
               onBack={() => setSelectedChatId(null)} 
-              onDeleteChat={() => deleteChat(selectedChatId)}
+              onDeleteChat={() => showConfirm(
+                "Delete chat?",
+                "Are you sure you want to delete this chat? This action cannot be undone.",
+                () => deleteChat(selectedChatId)
+              )}
               onOpenInfo={(type) => setInfoPanel({ isOpen: true, type })}
             />
             <div className="flex-1 flex overflow-hidden">
@@ -314,6 +356,17 @@ const WhatsAppContent = () => {
           isOpen={isPollModalOpen}
           onClose={() => setIsPollModalOpen(false)}
           onSend={(pollData) => sendMessage(selectedChatId, pollData.question, 'poll', pollData)}
+        />
+
+        {/* 7. Call Overlay */}
+        <CallOverlay 
+          stream={stream}
+          remoteStream={remoteStream}
+          callStatus={callStatus}
+          onEndCall={endCall}
+          onAnswerCall={answerCall}
+          remoteUser={caller}
+          isVideoCall={isVideoCall}
         />
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MessageBubble from './MessageBubble';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 import { Lock } from 'lucide-react';
 
 const MessageArea = ({ messages, chatId }) => {

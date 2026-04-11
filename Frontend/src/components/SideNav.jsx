@@ -1,5 +1,5 @@
 import React from 'react';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 /**
  * WhatsApp Web sidebar — all icons use hard-coded stroke colors,
  * no currentColor, no Tailwind, pure inline styles only.

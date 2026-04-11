@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Search, X, Grid3X3 } from 'lucide-react';
 import axios from 'axios';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 
 const quickOptions = [
   {

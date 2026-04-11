@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useChat } from '../context/ChatContext';
+import { useChat } from '../context/useChat';
 
 const AuthPage = () => {
   const { setUser } = useChat();
