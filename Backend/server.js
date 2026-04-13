@@ -17,7 +17,7 @@ app.use(cors({
     origin: '*', // Adjust this to match your frontend URL in production
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
 }));
-app.use(express.json()); // to parse JSON request bodies
+app.use(express.json({ limit: '50mb' })); // to parse JSON request bodies
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
@@ -36,6 +36,7 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/chats', require('./routes/chatRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
 app.use('/api/calls', require('./routes/callRoutes'));
+app.use('/api/status', require('./routes/statusRoutes')); // Added Status Route
 
 // Socket.io logic
 io.on('connection', (socket) => {

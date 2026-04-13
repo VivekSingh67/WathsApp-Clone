@@ -139,20 +139,23 @@ const NavBtn = ({ id, Svg, label, badge, dot, active, onClick }) => {
 
 /* ─── SideNav ─────────────────────────────────── */
 const SideNav = ({ activeTab, onTabChange }) => {
+  const { user, setUser, allChats, callHistory } = useChat();
+
+  const unreadMessagesCount = allChats?.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0) || null;
+  const missedCallsCount = callHistory?.filter(call => call.incoming && call.missed).length || null;
+
   const topTabs = [
-    { id: 'chats',       Svg: ChatSvg,      label: 'Chats',       badge: 2,    dot: null    },
-    { id: 'calls',       Svg: PhoneSvg,     label: 'Calls',       badge: 1,    dot: null    },
+    { id: 'chats',       Svg: ChatSvg,      label: 'Chats',       badge: unreadMessagesCount,    dot: null    },
+    { id: 'calls',       Svg: PhoneSvg,     label: 'Calls',       badge: missedCallsCount,       dot: null    },
     { id: 'status',      Svg: StatusSvg,    label: 'Status',      badge: null, dot: 'green' },
     { id: 'communities', Svg: CommunitySvg, label: 'Communities', badge: null, dot: null    },
   ];
 
   const bottomTabs = [
-    { id: 'updates',  Svg: UpdateSvg,  label: 'Updates',  badge: 1,    dot: null   },
+    { id: 'updates',  Svg: UpdateSvg,  label: 'Updates',  badge: null,    dot: null   },
     { id: 'channels', Svg: ChannelSvg, label: 'Channels', badge: null, dot: null   },
     { id: 'meta',     Svg: MetaSvg,    label: 'Meta AI',  badge: null, dot: null   },
   ];
-
-  const { user, setUser } = useChat();
 
   const handleLogout = () => {
     localStorage.removeItem('wa_user');

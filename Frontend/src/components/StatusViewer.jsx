@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, MoreVertical } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, MoreVertical, Trash2 } from 'lucide-react';
 
-const StatusViewer = ({ status, onClose }) => {
+const StatusViewer = ({ status, onClose, onDelete }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
 
@@ -24,18 +24,18 @@ const StatusViewer = ({ status, onClose }) => {
   }, [currentIndex]);
 
   useEffect(() => {
+    if (progress >= 100) {
+      handleNext();
+    }
+  }, [progress, handleNext]);
+
+  useEffect(() => {
     const timer = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          handleNext();
-          return 0;
-        }
-        return prev + 1;
-      });
-    }, 50); // 5 seconds total for each status (100 * 50ms)
+      setProgress(prev => prev + 1);
+    }, 50); // 5 seconds total (100 * 50ms)
 
     return () => clearInterval(timer);
-  }, [currentIndex, handleNext]);
+  }, [currentIndex]);
 
   if (!status || !status.media || status.media.length === 0) return null;
 
@@ -81,6 +81,15 @@ const StatusViewer = ({ status, onClose }) => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {status.isMe && onDelete && (
+              <button 
+                onClick={(e) => { e.stopPropagation(); onDelete(currentMedia.id); }}
+                className="p-2 hover:bg-white/10 rounded-full text-white transition-colors text-red-400 hover:text-red-500"
+                title="Delete this status"
+              >
+                <Trash2 className="w-5 h-5" />
+              </button>
+            )}
             <button className="p-2 hover:bg-white/10 rounded-full text-white transition-colors">
               <MoreVertical className="w-6 h-6" />
             </button>
@@ -96,23 +105,44 @@ const StatusViewer = ({ status, onClose }) => {
 
       {/* Main Content */}
       <div className="relative w-full max-w-[500px] h-full flex items-center justify-center">
-        {/* Navigation Areas (Invisible) */}
+        {/* Navigation Areas (Invisible but with visible icons on hover/mobile) */}
         <div 
-          className="absolute left-0 top-0 bottom-0 w-1/3 z-[1005] cursor-pointer"
+          className="absolute left-0 top-0 bottom-0 w-1/4 z-[1005] cursor-pointer flex items-center justify-start pl-4 group/nav"
           onClick={handlePrev}
-        />
+        >
+          {currentIndex > 0 && (
+            <div className="p-2 rounded-full bg-black/20 text-white/50 group-hover/nav:bg-black/40 group-hover/nav:text-white transition-all">
+               <ChevronLeft size={32} />
+            </div>
+          )}
+        </div>
         <div 
-          className="absolute right-0 top-0 bottom-0 w-1/3 z-[1005] cursor-pointer"
+          className="absolute right-0 top-0 bottom-0 w-1/4 z-[1005] cursor-pointer flex items-center justify-end pr-4 group/nav"
           onClick={handleNext}
-        />
+        >
+          <div className="p-2 rounded-full bg-black/20 text-white/50 group-hover/nav:bg-black/40 group-hover/nav:text-white transition-all">
+             <ChevronRight size={32} />
+          </div>
+        </div>
 
         {/* Media Container */}
-        <div className="w-full h-full flex items-center justify-center rounded-xl overflow-hidden shadow-2xl bg-[#111b21]">
-          <img 
-            src={currentMedia.url} 
-            alt="Status media" 
-            className="max-w-full max-h-full object-contain select-none"
-          />
+        <div className={`w-full h-full flex items-center justify-center rounded-xl overflow-hidden shadow-2xl ${currentMedia.type === 'text' ? 'bg-[#558661]' : 'bg-[#111b21]'}`}>
+          {currentMedia.type === 'text' ? (
+             <h1 className="text-white text-3xl font-medium text-center p-8 break-words max-w-full">{currentMedia.url}</h1>
+          ) : currentMedia.type === 'video' ? (
+             <video 
+               src={currentMedia.url} 
+               autoPlay 
+               controls={false}
+               className="max-w-full max-h-full object-contain select-none"
+             />
+          ) : (
+             <img 
+               src={currentMedia.url} 
+               alt="Status media" 
+               className="max-w-full max-h-full object-contain select-none"
+             />
+          )}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import SideNav from './components/SideNav';
 import ChatList from './components/ChatList';
 import ChatHeader from './components/ChatHeader';
@@ -47,8 +47,38 @@ const WhatsAppContent = () => {
     isVideoCall,
     answerCall,
     endCall,
-    callHistory
+    callHistory,
+    statuses,
+    uploadStatus,
+    deleteStatusItem,
+    showConfirm
   } = useChat();
+
+  const fileInputRef = useRef(null);
+
+  const handleAddStatus = () => {
+    // Open the file browser dialog instead of prompt
+    fileInputRef.current?.click();
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) { // Keep limit to 20MB for safer execution
+      alert("File is too large! Please select a file under 20MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const base64Content = event.target.result;
+      const type = file.type.startsWith('video') ? 'video' : 'image';
+      uploadStatus(base64Content, type);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = ''; // Reset input
+  };
 
   const handleChatSelect = (id) => {
     setSelectedChatId(id);
@@ -222,20 +252,45 @@ const WhatsAppContent = () => {
                     onChatSelect={handleChatSelect} 
                   />
                )
-             ) : activeNavTab === 'status' ? (
+              ) : activeNavTab === 'status' ? (
                 <div className="flex flex-col overflow-y-auto">
                   <div className="px-4 py-3 pb-1">
                     <span className="text-[13px] font-semibold text-wa-green uppercase">Recent</span>
                   </div>
-                  {statusUpdates.map((status) => (
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    accept="image/*,video/*" 
+                    className="hidden" 
+                    onChange={handleFileUpload} 
+                  />
+                  {statuses.map((status) => (
                     <div 
                       key={status.id} 
-                      onClick={() => setSelectedStatus(status)}
-                      className="flex px-4 py-3 hover:bg-wa-hover cursor-pointer items-center transition-colors"
+                      onClick={() => {
+                        if (status.isMe && status.media.length === 0) {
+                          handleAddStatus();
+                        } else if (status.media.length > 0) {
+                          setSelectedStatus(status);
+                        } else if (status.isMe) {
+                          handleAddStatus(); // Can also add multiple
+                        }
+                      }}
+                      className="flex px-4 py-3 hover:bg-wa-hover cursor-pointer items-center transition-colors relative"
                     >
-                       <div className={`w-[52px] h-[52px] rounded-full p-[2px] shrink-0 ${status.isMe ? 'border-none' : 'border-2 border-[#00a884]'}`}>
+                       <div className={`w-[52px] h-[52px] rounded-full p-[2px] shrink-0 border-2 ${status.media.length > 0 ? 'border-[#00a884]' : 'border-transparent'}`}>
                          <img src={status.avatar} className="w-full h-full rounded-full object-cover border border-white" alt={status.name} />
                        </div>
+                       
+                       {status.isMe && (
+                         <button 
+                           onClick={(e) => { e.stopPropagation(); handleAddStatus(); }}
+                           className="absolute left-11 top-10 bg-wa-green text-white rounded-full p-0.5 border-2 border-white"
+                         >
+                           <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"/></svg>
+                         </button>
+                       )}
+
                        <div className="ml-4 flex-1 border-b border-wa-border/50 pb-3 h-full flex flex-col justify-center">
                           <h3 className="text-[17px] font-medium text-wa-primary leading-tight">{status.name}</h3>
                           <p className="text-[14px] text-wa-secondary leading-tight mt-1">{status.time}</p>
@@ -339,6 +394,16 @@ const WhatsAppContent = () => {
          <StatusViewer 
            status={selectedStatus} 
            onClose={() => setSelectedStatus(null)} 
+           onDelete={(id) => {
+             showConfirm(
+               "Delete Status",
+               "Are you sure you want to delete this status update?",
+               () => {
+                 deleteStatusItem(id);
+                 setSelectedStatus(null);
+               }
+             );
+           }}
          />
        )}
 

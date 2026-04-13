@@ -29,12 +29,14 @@ const CallOverlay = ({ stream, remoteStream, callStatus, onEndCall, onAnswerCall
   useEffect(() => {
     if (localVideoRef.current && stream) {
       localVideoRef.current.srcObject = stream;
+      localVideoRef.current.play().catch(e => console.log('Local video play error:', e));
     }
   }, [stream]);
 
   useEffect(() => {
     if (remoteVideoRef.current && remoteStream) {
       remoteVideoRef.current.srcObject = remoteStream;
+      remoteVideoRef.current.play().catch(e => console.log('Remote video play error:', e));
     }
   }, [remoteStream]);
 
@@ -59,7 +61,7 @@ const CallOverlay = ({ stream, remoteStream, callStatus, onEndCall, onAnswerCall
       <div className="relative w-full h-full max-w-4xl max-h-[80vh] bg-[#111b21] rounded-2xl overflow-hidden shadow-2xl flex flex-col">
         
         {/* Remote Video / Avatar Area */}
-        <div className="relative flex-1 bg-black flex items-center justify-center group">
+        <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center group">
           {remoteStream && isVideoCall ? (
             <video
               ref={remoteVideoRef}

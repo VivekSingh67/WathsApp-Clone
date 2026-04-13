@@ -24,6 +24,7 @@ export const ChatProvider = ({ children }) => {
   });
 
   const [unreadCounts, setUnreadCounts] = useState({});
+  const [statuses, setStatuses] = useState([]);
 
   // Refs for stable variables
   const socketRef = useRef(null);
@@ -141,6 +142,12 @@ export const ChatProvider = ({ children }) => {
     // Cleanup previous listener to avoid duplicates
     socket.off('message received');
     socket.off('messages read');
+    socket.off('incoming call');
+    socket.off('call accepted');
+    socket.off('ice candidate');
+    socket.off('call ended');
+    socket.off('message edited');
+    socket.off('message deleted');
     
     socket.on('messages read', (readChatId) => {
       setMessages((prev) => {
@@ -246,8 +253,84 @@ export const ChatProvider = ({ children }) => {
   useEffect(() => {
     if (user) {
       fetchCallHistory();
+      fetchStatuses();
     }
   }, [user]);
+
+  const fetchStatuses = async () => {
+    if (!user) return;
+    try {
+      const config = { headers: { Authorization: `Bearer ${user.token}` } };
+      const { data } = await axios.get('/api/status', config);
+      
+      // Group by user id
+      const grouped = {};
+      
+      // Always initialize my status
+      grouped[user._id] = {
+        id: user._id,
+        name: 'My Status',
+        avatar: user.pic,
+        time: 'Tap to add status update',
+        isMe: true,
+        media: []
+      };
+
+      data.forEach(status => {
+        const uId = status.user._id;
+        if (!grouped[uId]) {
+          grouped[uId] = {
+            id: uId,
+            name: status.user.name,
+            avatar: status.user.pic || `https://ui-avatars.com/api/?name=${encodeURIComponent(status.user.name)}&background=00a884&color=fff`,
+            time: new Date(status.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            isMe: false,
+            media: []
+          };
+        } else if (uId === user._id) {
+            // Update time for my status if I have ones
+            grouped[uId].time = new Date(status.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        grouped[uId].media.push({
+           id: status._id,
+           url: status.content,
+           type: status.type,
+           createdAt: status.createdAt
+        });
+      });
+      
+      const statusArr = Object.values(grouped).sort((a,b) => {
+        // Me first
+        if (a.isMe) return -1;
+        if (b.isMe) return 1;
+        return 0;
+      });
+      setStatuses(statusArr);
+    } catch (error) {
+      console.log('Failed to load statuses', error);
+    }
+  };
+
+  const uploadStatus = async (content, type = 'text') => {
+    try {
+      const config = { headers: { Authorization: `Bearer ${user.token}` } };
+      await axios.post('/api/status', { content, type }, config);
+      fetchStatuses();
+    } catch (error) {
+       console.log('Failed to post status', error);
+    }
+  };
+
+  const deleteStatusItem = async (statusId) => {
+    try {
+      const config = { headers: { Authorization: `Bearer ${user.token}` } };
+      await axios.delete(`/api/status/${statusId}`, config);
+      fetchStatuses();
+    } catch (error) {
+      console.log('Failed to delete status', error);
+    }
+  };
 
   const fetchCallHistory = async () => {
     if (!user) return;
@@ -635,6 +718,10 @@ export const ChatProvider = ({ children }) => {
     confirmDialog,
     showConfirm,
     closeConfirm,
+    statuses,
+    fetchStatuses,
+    uploadStatus,
+    deleteStatusItem,
     // Call exports
     callStatus,
     stream,
